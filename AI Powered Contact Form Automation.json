@@ -1,0 +1,239 @@
+{
+  "name": "AI Powered Contact Form Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai_contact",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9e7bd79a-9e3e-493c-bcf6-f833244d3bbc",
+      "name": "Webhook",
+      "webhookId": "1a953c84-7ee5-45bf-a974-116bd982c063"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "97717871-5b42-4d5a-88aa-8d68d287ac7d",
+              "name": "name",
+              "value": "={{ $json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "d6885424-feb3-434a-b24c-5f0230e618e0",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "31fd0616-e701-4ff7-9e0b-fe3c58409040",
+              "name": "message",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            },
+            {
+              "id": "063e21dc-85ca-46ea-9d93-e03625277fb6",
+              "name": "timestamp",
+              "value": "={{ $now }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "da939273-d519-4045-8fd2-a32b0d3e9ca8",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1jhbXXU5HUyoeSkHNmTBorYHNe08RW-njiDX0alaMk0s/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "A1",
+              "displayName": "A1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "B1",
+              "displayName": "B1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "C1",
+              "displayName": "C1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "D1",
+              "displayName": "D1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        0
+      ],
+      "id": "548da4ea-9c99-44dd-a92b-4971a4f30a1c",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "k2AAYkioaLtDYUKy",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\":\"success\",\n  \"message\":\"Contact form submitted successfully\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        944,
+        0
+      ],
+      "id": "5017b675-48b3-4127-9c11-e858c338e42b",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "sendTo": "ellurunandini80@gmail.com",
+        "subject": "New Contact Form Submission",
+        "message": "=<h3>New Contact Form Submission</h3>\n\n<p><b>Name:</b> {{ $json.name }}</p>\n<p><b>Email:</b> {{ $json.email }}</p>\n<p><b>Message:</b> {{ $json.message }}</p>\n<p><b>Submitted At:</b> {{ $json.timestamp }}</p>\n\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        0
+      ],
+      "id": "55c57feb-064e-4970-a62c-0024adb2f79a",
+      "name": "Send a message",
+      "webhookId": "ed426e6c-ef85-402b-a8ac-6b9885b070a2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "6V3bnx1xt38NOXCF",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "008e8b51-7673-431f-a57a-ad82cefaf114",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e290f74f7dbc2543fe817dce3a4be64661a9cc791c66e44b5fd34f2cc676cd83"
+  },
+  "id": "zH4xXxYytkSrY5YhuZHQL",
+  "tags": []
+}
